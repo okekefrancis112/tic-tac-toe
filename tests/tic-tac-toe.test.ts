@@ -5,7 +5,6 @@ const accounts = simnet.getAccounts();
 const alice = accounts.get("wallet_1")!;
 const bob = accounts.get("wallet_2")!;
 
-// Helper function to create a new game
 function createGame(betAmount: number, moveIndex: number, move: number, user: string) {
   return simnet.callPublicFn(
     "tic-tac-toe",
@@ -15,7 +14,6 @@ function createGame(betAmount: number, moveIndex: number, move: number, user: st
   );
 }
 
-// Helper to join game
 function joinGame(moveIndex: number, move: number, user: string) {
   return simnet.callPublicFn(
     "tic-tac-toe",
@@ -25,7 +23,6 @@ function joinGame(moveIndex: number, move: number, user: string) {
   );
 }
 
-// Helper to play move
 function play(moveIndex: number, move: number, user: string) {
   return simnet.callPublicFn(
     "tic-tac-toe",
@@ -40,7 +37,7 @@ describe ("Tic Tac Toe Tests", () => {
     const { result, events } = createGame(100, 0, 1, alice);
 
     expect(result).toBeOk(Cl.uint(0));
-    expect(events.length).toBe(2); // print + stx_transfer ( alice → contract )
+    expect(events.length).toBe(2);
   });
 
   it("allows game joining", () => {
@@ -133,7 +130,7 @@ describe ("Tic Tac Toe Tests", () => {
     const { result, events } = play(5, 2, bob);
 
     expect(result).toBeOk(Cl.uint(0));
-    expect(events.length).toBe(3); // print + 2x stx_transfer
+    expect(events.length).toBe(3);
 
     const gameData = simnet.getMapEntry("tic-tac-toe", "games", Cl.uint(0));
     expect(gameData).toBeSome(

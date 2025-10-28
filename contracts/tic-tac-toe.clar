@@ -5,12 +5,10 @@
 (define-constant ERR_GAME_CANNOT_BE_JOINED u103)
 (define-constant ERR_NOT_YOUR_TURN u104)
 
-;; === PLATFORM FEE CONFIGURATION ===
-(define-constant PLATFORM_ADDRESS 'ST2211JFW8MMPR3ZKDH4303QMZ5WCHZ2NFG1W53YD) ;; <-- CHANGE TO YOUR PLATFORM WALLET
-(define-constant PLATFORM_FEE_PCT u2)      ;; 2 percent platform fee
-(define-constant FEE_DENOMINATOR u100)    ;; denominator for percentage math
+(define-constant PLATFORM_ADDRESS 'ST2211JFW8MMPR3ZKDH4303QMZ5WCHZ2NFG1W53YD)
+(define-constant PLATFORM_FEE_PCT u2)
+(define-constant FEE_DENOMINATOR u100)
 
-;; The Game ID to use for the next game
 (define-data-var latest-game-id uint u0)
 
 (define-map games
@@ -118,10 +116,8 @@
         (bet-amount (get bet-amount original-game-data))
         (total-pot (* u2 bet-amount))
 
-        ;; === PLATFORM FEE CALCULATION ===
         (platform-fee (/ (* total-pot PLATFORM_FEE_PCT) FEE_DENOMINATOR))
         (winner-payout (- total-pot platform-fee))
-        ;; === END PLATFORM FEE ===
 
         (game-data (merge original-game-data {
             board: game-board,
@@ -134,12 +130,11 @@
     (asserts! (is-eq move expected-move) (err ERR_INVALID_MOVE))
     (asserts! (validate-move original-board move-index move) (err ERR_INVALID_MOVE))
 
-    ;; === PAYOUT WITH PLATFORM FEE (only on win) ===
     (if is-now-winner
         (begin
-            ;; Send platform fee
+
             (try! (as-contract (stx-transfer? platform-fee tx-sender PLATFORM_ADDRESS)))
-            ;; Send remaining pot to winner
+            
             (try! (as-contract (stx-transfer? winner-payout tx-sender player-turn)))
         )
         false
