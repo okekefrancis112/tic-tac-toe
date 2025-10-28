@@ -5,15 +5,8 @@ const accounts = simnet.getAccounts();
 const alice = accounts.get("wallet_1")!;
 const bob = accounts.get("wallet_2")!;
 
-
-// Helper function to create a new game with the given bet amount, move index, and move
-// on behalf of the `user` address
-function createGame(
-  betAmount: number,
-  moveIndex: number,
-  move: number,
-  user: string
-) {
+// Helper function to create a new game
+function createGame(betAmount: number, moveIndex: number, move: number, user: string) {
   return simnet.callPublicFn(
     "tic-tac-toe",
     "create-game",
@@ -22,7 +15,7 @@ function createGame(
   );
 }
 
-// Helper function to join a game with the given move index and move on behalf of the `user` address
+// Helper to join game
 function joinGame(moveIndex: number, move: number, user: string) {
   return simnet.callPublicFn(
     "tic-tac-toe",
@@ -32,7 +25,7 @@ function joinGame(moveIndex: number, move: number, user: string) {
   );
 }
 
-// Helper function to play a move with the given move index and move on behalf of the `user` address
+// Helper to play move
 function play(moveIndex: number, move: number, user: string) {
   return simnet.callPublicFn(
     "tic-tac-toe",
@@ -41,12 +34,13 @@ function play(moveIndex: number, move: number, user: string) {
     user
   );
 }
-describe("Tic Tac Toe Tests", () => {
+
+describe ("Tic Tac Toe Tests", () => {
   it("allows game creation", () => {
     const { result, events } = createGame(100, 0, 1, alice);
 
     expect(result).toBeOk(Cl.uint(0));
-    expect(events.length).toBe(2); // print_event and stx_transfer_event
+    expect(events.length).toBe(2); // print + stx_transfer ( alice → contract )
   });
 
   it("allows game joining", () => {
@@ -54,7 +48,7 @@ describe("Tic Tac Toe Tests", () => {
     const { result, events } = joinGame(1, 2, bob);
 
     expect(result).toBeOk(Cl.uint(0));
-    expect(events.length).toBe(2); // print_event and stx_transfer_event
+    expect(events.length).toBe(2);
   });
 
   it("allows game playing", () => {
@@ -63,7 +57,7 @@ describe("Tic Tac Toe Tests", () => {
     const { result, events } = play(2, 1, alice);
 
     expect(result).toBeOk(Cl.uint(0));
-    expect(events.length).toBe(1); // print_event
+    expect(events.length).toBe(1);
   });
 
   it("does not allow creating a game with a bet amount of 0", () => {
@@ -111,7 +105,7 @@ describe("Tic Tac Toe Tests", () => {
     const { result, events } = play(2, 1, alice);
 
     expect(result).toBeOk(Cl.uint(0));
-    expect(events.length).toBe(2); // print_event and stx_transfer_event
+    expect(events.length).toBe(3);
 
     const gameData = simnet.getMapEntry("tic-tac-toe", "games", Cl.uint(0));
     expect(gameData).toBeSome(
@@ -121,15 +115,9 @@ describe("Tic Tac Toe Tests", () => {
         "is-player-one-turn": Cl.bool(false),
         "bet-amount": Cl.uint(100),
         board: Cl.list([
-          Cl.uint(1),
-          Cl.uint(1),
-          Cl.uint(1),
-          Cl.uint(2),
-          Cl.uint(2),
-          Cl.uint(0),
-          Cl.uint(0),
-          Cl.uint(0),
-          Cl.uint(0),
+          Cl.uint(1), Cl.uint(1), Cl.uint(1),
+          Cl.uint(2), Cl.uint(2), Cl.uint(0),
+          Cl.uint(0), Cl.uint(0), Cl.uint(0),
         ]),
         winner: Cl.some(Cl.principal(alice)),
       })
@@ -145,7 +133,7 @@ describe("Tic Tac Toe Tests", () => {
     const { result, events } = play(5, 2, bob);
 
     expect(result).toBeOk(Cl.uint(0));
-    expect(events.length).toBe(2); // print_event and stx_transfer_event
+    expect(events.length).toBe(3); // print + 2x stx_transfer
 
     const gameData = simnet.getMapEntry("tic-tac-toe", "games", Cl.uint(0));
     expect(gameData).toBeSome(
@@ -155,15 +143,9 @@ describe("Tic Tac Toe Tests", () => {
         "is-player-one-turn": Cl.bool(true),
         "bet-amount": Cl.uint(100),
         board: Cl.list([
-          Cl.uint(1),
-          Cl.uint(1),
-          Cl.uint(0),
-          Cl.uint(2),
-          Cl.uint(2),
-          Cl.uint(2),
-          Cl.uint(0),
-          Cl.uint(0),
-          Cl.uint(1),
+          Cl.uint(1), Cl.uint(1), Cl.uint(0),
+          Cl.uint(2), Cl.uint(2), Cl.uint(2),
+          Cl.uint(0), Cl.uint(0), Cl.uint(1),
         ]),
         winner: Cl.some(Cl.principal(bob)),
       })
